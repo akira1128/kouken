@@ -897,7 +897,7 @@ function openItem(id){
   const eSub=h("select",{class:"inp",id:"eSub"});const eSubLbl=h("span");const eSubBox=h("label",{class:"fl"},eSubLbl,eSub);
   const syncSub=()=>{const l=SUBS[eCat.value];eSubBox.hidden=!l;eSubLbl.textContent=SUBLABEL(eCat.value);eSub.replaceChildren(...(l||[]).map(c=>h("option",{value:c,selected:c===it.sub},c)));};
   eCat.addEventListener("change",()=>{syncSub();syncLen();});syncSub();syncLen();
-  const eUnit=h("select",{class:"inp",id:"eUnit"},unitOpts(it.unit));
+  const eUnit=unitInput(it.unit,{id:"eUnit"});
   const eMin=h("input",{class:"inp",id:"eMin",type:"number",inputmode:"decimal",min:"0",step:"any",value:fmtN(it.min)});
   const eErr=h("p",{class:"err",hidden:true});
   const delZone=h("div",{class:"rowbtns"});
@@ -909,7 +909,7 @@ function openItem(id){
   const edit=h("details",{class:"edit"},h("summary",{text:SHOW_LOW?"名前・大きさ・種類・色・少ない目安を変える／削除":"名前・大きさ・種類・色を変える／削除"}),
     h("form",{class:"f",style:"padding:12px 0 0",onsubmit:async e=>{e.preventDefault();
       const nm=eName.value.trim();if(!nm){eErr.textContent="名前を入れてください";eErr.hidden=false;return;}
-      try{await db.doc("items/"+id).update({name:nm,cat:eCat.value,sub:SUBS[eCat.value]?eSub.value:"",len:HASLEN(eCat.value)&&Number(eLen.value)>0?Number(eLen.value):0,wid:HASWID(eCat.value)&&Number(eWid.value)>0?Number(eWid.value):0,thk:HASTHK(eCat.value)&&Number(eThk.value)>0?eThk.value.trim():"",unit:eUnit.value,min:Math.max(0,Number(eMin.value)||0),updatedAt:Date.now()});close();toast("変更しました");}
+      try{await db.doc("items/"+id).update({name:nm,cat:eCat.value,sub:SUBS[eCat.value]?eSub.value:"",len:HASLEN(eCat.value)&&Number(eLen.value)>0?Number(eLen.value):0,wid:HASWID(eCat.value)&&Number(eWid.value)>0?Number(eWid.value):0,thk:HASTHK(eCat.value)&&Number(eThk.value)>0?eThk.value.trim():"",unit:eUnit.value.trim()||it.unit||"本",min:Math.max(0,Number(eMin.value)||0),updatedAt:Date.now()});close();toast("変更しました");}
       catch(x){eErr.textContent=errMsg(x);eErr.hidden=false;}}},
       h("label",{class:"fl"},"名前",eName),eThkBox,eWidBox,eLenBox,
       h("div",{class:"two"},h("label",{class:"fl"},"種類",eCat),h("label",{class:"fl"},"数え方",eUnit)),eSubBox,
@@ -939,6 +939,12 @@ function openItem(id){
     h("p",{class:"hint",text:"入力する人："+nick(who)+"（"+who+"）"}),
     readOnly?null:edit);
   upd();
+}
+// 数え方は自由に書ける（2026/11/30 ユーザー「その他の単位を任意で入れたい。本とか個とか箱とか」）。よく使うものは候補に出す
+const UNIT_HINTS=[...UNITS,"ヶ","式","セット","袋","缶","束","枚"].filter((u,i,a)=>a.indexOf(u)===i);
+function unitInput(val,attrs){
+  if(!document.getElementById("unitHints"))document.body.append(h("datalist",{id:"unitHints"},UNIT_HINTS.map(u=>h("option",{value:u}))));
+  return h("input",{class:"inp",list:"unitHints",maxlength:"8",value:val||"本",placeholder:"本・個・箱など","aria-label":"数え方（自由に書けます）",autocomplete:"off",...(attrs||{})});
 }
 function unitOpts(sel){const list=UNITS.includes(sel)||!sel?UNITS:[sel,...UNITS];return list.map(u=>h("option",{value:u,selected:u===sel},u));}
 
@@ -1263,7 +1269,7 @@ if(ORDER){document.documentElement.classList.add("ordermode");
   // 一覧にない材料の手書きの欄
   const xName=h("input",{class:"inp",placeholder:"材料の名前（例：アルミテープ 50mm）"}),
     xN=h("input",{class:"inp",type:"number",inputmode:"decimal",min:"0",step:"any",placeholder:"数",style:"width:84px;flex:none"}),
-    xU=h("select",{class:"inp",style:"width:84px;flex:none","aria-label":"数え方"},UNITS.map(u=>h("option",{value:u},u))),
+    xU=unitInput("本",{style:"width:84px;flex:none"}),
     xErr=h("p",{class:"err",hidden:true});
   // 一覧にない材料の欄は、種類の「その他」をえらんだときだけ一覧の上に出す（2026/10/28 ユーザー）
   $("orderSite").insertAdjacentElement("afterend",h("p",{class:"hint ordernote",text:"一覧にない材料は、種類の「その他」をえらんで書いてください。"}));
@@ -1271,13 +1277,13 @@ if(ORDER){document.documentElement.classList.add("ordermode");
     h("h3",{text:"一覧にない材料を書く"}),xName,h("div",{class:"handrow"},xN,xU,
       h("button",{class:"btn",type:"button",onclick:()=>{const nm=xName.value.trim(),n=Number(xN.value);
         if(!nm||!(n>0)){xErr.textContent="名前と数を入れてください。";xErr.hidden=false;return;}
-        xErr.hidden=true;cart["x"+Date.now()]={n,name:nm,unit:xU.value,cat:""};xName.value="";xN.value="";saveCart();toast("「"+nm+"」を"+fmtN(n)+xU.value+" 入れました");}},"入れる")),xErr));
+        xErr.hidden=true;const xu=xU.value.trim()||"本";cart["x"+Date.now()]={n,name:nm,unit:xu,cat:""};xName.value="";xN.value="";saveCart();toast("「"+nm+"」を"+fmtN(n)+xu+" 入れました");}},"入れる")),xErr));
   renderCartBar();}
 else{
   // 工場在庫：「その他」をえらんだとき、一覧にない材料を手書きで登録できる欄（2026/10/30 ユーザー）
   const xName=h("input",{class:"inp",maxlength:"60",placeholder:"材料の名前（例：アルミテープ 50mm）"}),
     xN=h("input",{class:"inp",type:"number",inputmode:"decimal",min:"0",step:"any",placeholder:"数",style:"width:84px;flex:none"}),
-    xU=h("select",{class:"inp",style:"width:84px;flex:none","aria-label":"数え方"},UNITS.map(u=>h("option",{value:u},u))),
+    xU=unitInput("本",{style:"width:84px;flex:none"}),
     xErr=h("p",{class:"err",hidden:true});
   // 写真（なくてもOK）2026/11/10 ユーザー
   let xFile=null;const xPrev=h("img",{alt:"えらんだ写真",hidden:true});
@@ -1289,12 +1295,12 @@ else{
     if(!db){xErr.textContent="データにつながっていません。";xErr.hidden=false;return;}
     if(!who){pickWho();return;}
     if(items.some(it=>it.name===nm)){xErr.textContent="同じ名前の材料がもうあります。一覧から選んでください。";xErr.hidden=false;return;}
-    xErr.hidden=true;xGo.disabled=true;
+    xErr.hidden=true;xGo.disabled=true;const xu=xU.value.trim()||"本";
     try{const now=Date.now();
-      const ref=await db.collection("items").add({name:nm,cat:"その他",sub:"",unit:xU.value,qty:n,min:0,createdAt:now,updatedAt:now,updatedBy:who});
-      await db.collection("logs").add({at:now,kind:"new",itemId:ref.id,itemName:nm,unit:xU.value,n,after:n,who,memo:"手書きで登録"});
+      const ref=await db.collection("items").add({name:nm,cat:"その他",sub:"",unit:xu,qty:n,min:0,createdAt:now,updatedAt:now,updatedBy:who});
+      await db.collection("logs").add({at:now,kind:"new",itemId:ref.id,itemName:nm,unit:xu,n,after:n,who,memo:"手書きで登録"});
       let phNg=false;if(xFile){try{await savePhoto(ref.id,xFile);}catch(y){phNg=true;}}
-      xName.value="";xN.value="";xPhDel.click();toast("「"+nm+"」を登録しました（"+fmtN(n)+xU.value+"）"+(phNg?"。写真は入りませんでした":""));
+      xName.value="";xN.value="";xPhDel.click();toast("「"+nm+"」を登録しました（"+fmtN(n)+xu+"）"+(phNg?"。写真は入りませんでした":""));
     }catch(x){xErr.textContent=errMsg(x);xErr.hidden=false;}
     xGo.disabled=readOnly;}},"登録する");
   $("list").insertAdjacentElement("beforebegin",h("section",{class:"panel handbox",id:"handbox",hidden:cat!=="その他"},
