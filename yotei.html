@@ -985,7 +985,8 @@ const norm=t=>(t||"").normalize("NFKC").replace(/[\s　]/g,"").toLowerCase();
 function loadAll(){
   if(allEvP)return allEvP;
   allEvP=(async()=>{
-    const get=c=>getDocs(collection(fs,c)).then(s=>s.docs.map(d=>Object.assign({id:d.id,col:c},d.data())));
+    // 「日付のあるもの」としぼって読む（しぼらずに全部読むと止まって返ってこないため 2026/12/09）
+    const get=c=>getDocs(query(collection(fs,c),where("date",">=","2000-01-01"))).then(s=>s.docs.map(d=>Object.assign({id:d.id,col:c},d.data())));
     const [ev,mm]=await Promise.all([get("events"),isBoss()?get("memos").catch(()=>[]):Promise.resolve([])]);
     allEv=[...ev,...mm].filter(e=>!e.deleted&&e.date);
     return allEv;
