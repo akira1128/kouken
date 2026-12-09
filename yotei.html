@@ -237,6 +237,17 @@ textarea.inp{min-height:68px;resize:vertical}
 .seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .seg2 button{border:2px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 4px;font-weight:700;font-size:14px}
 .seg2 button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.srch{display:flex;gap:6px;align-items:center;padding:10px 10px 8px}
+/* 予定をさがす（2026/12/09 ユーザー「両国と入れたら、行った日・人・現場が出るように」） */
+.srch .inp{flex:1;min-width:0;padding:9px 12px;font-size:16px;background:var(--bg)}
+.srch .clr{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:8px;height:40px;padding:0 12px;font-size:14px}
+.sres{border-top:1px solid var(--line)}
+.ssum{padding:10px 14px 4px;font-size:14px;display:grid;gap:6px}
+.ssum .pp{display:flex;flex-wrap:wrap;gap:4px}
+.sres .ev{cursor:pointer}
+.sres .sd{font-size:14px;font-weight:700;color:var(--accent)}
+.sres .sd.sun{color:var(--low)}
+.smore{display:block;margin:6px auto 12px;width:auto}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--ink);color:var(--bg);
   padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;max-width:calc(100% - 32px);text-align:center}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
@@ -253,7 +264,14 @@ textarea.inp{min-height:68px;resize:vertical}
   <main>
     <section class="panel notice" id="notice" aria-live="polite" hidden></section>
     <section class="panel pushbox" id="pushbox" hidden></section>
-    <section class="panel">
+    <section class="panel" id="srchPanel">
+      <form class="srch" id="srchForm" role="search" onsubmit="return false">
+        <input class="inp" id="srchIn" type="search" enterkeyhint="search" autocomplete="off" placeholder="予定をさがす（例：両国）" aria-label="予定をさがす（現場名・メモ）">
+        <button type="button" class="clr" id="srchClr" hidden>消す</button>
+      </form>
+      <div class="sres" id="sres" aria-live="polite" hidden></div>
+    </section>
+    <section class="panel" id="calPanel">
       <div class="month">
         <button type="button" id="prev" aria-label="前の月">‹</button>
         <h2 id="mTitle"></h2>
@@ -287,7 +305,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("messag
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {renderPushBox} from "./push.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,addDoc,updateDoc,deleteDoc,getDoc,setDoc,onSnapshot,query,where,orderBy,limit,deleteField,FieldPath,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,addDoc,updateDoc,deleteDoc,getDoc,setDoc,onSnapshot,getDocs,query,where,orderBy,limit,deleteField,FieldPath,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {FIREBASE_CONFIG} from "./firebase-config.js";
 (function(){
 /* 社員：[正式名, 呼び名]。在庫（zaiko.html）と同じ。予定には正式名を残す（あとで人工の集計に使う） */
@@ -959,6 +977,74 @@ function listen(){
   memoList=[];
   if(isBoss())unsubMemo=onSnapshot(q("memos"),s=>{memoList=s.docs.map(d=>Object.assign({id:d.id,col:"memos"},d.data()));merge();},()=>{});
 }
+
+/* ---------- 予定をさがす（現場名・加工先・メモの部分一致。全部の年から、新しい日付順）2026/12/09 ---------- */
+let allEv=null, allEvP=null, sq="", sShow=60, sT=null;
+const norm=t=>(t||"").normalize("NFKC").replace(/[\s　]/g,"").toLowerCase();
+// はじめてさがすときに、全部の予定を1回だけ読む（そのあとは画面を開き直すまで使いまわす）
+function loadAll(){
+  if(allEvP)return allEvP;
+  allEvP=(async()=>{
+    const get=c=>getDocs(collection(fs,c)).then(s=>s.docs.map(d=>Object.assign({id:d.id,col:c},d.data())));
+    const [ev,mm]=await Promise.all([get("events"),isBoss()?get("memos").catch(()=>[]):Promise.resolve([])]);
+    allEv=[...ev,...mm].filter(e=>!e.deleted&&e.date);
+    return allEv;
+  })().catch(x=>{allEvP=null;throw x;});
+  return allEvP;
+}
+// さがす言葉。現場一覧の正式名に入っていれば、その現場の「予定表での呼び方」でもさがす
+function searchKeys(q){
+  const k=[norm(q)];
+  for(const x of sites){if(!norm(x.name).includes(k[0]))continue;
+    for(const a of ((x.info||{}).yotei||"").split(/[、,，\s　]+/))if(norm(a).length>=2&&!k.includes(norm(a)))k.push(norm(a));}
+  return k;
+}
+const evDays=e=>{const n=Math.round((parse(e.end&&e.end>e.date?e.end:e.date)-parse(e.date))/864e5)+1;return Math.min(Math.max(n,1),92);};
+function renderSearch(){
+  const box=$("sres"), q=sq.trim();
+  $("srchClr").hidden=!q;
+  if(!q){box.hidden=true;box.replaceChildren();return;}
+  box.hidden=false;
+  if(!fs){box.replaceChildren(h("p",{class:"empty",text:"予定表につながるまでお待ちください"}));return;}
+  if(!allEv){box.replaceChildren(h("p",{class:"empty",text:"さがしています…"}));
+    loadAll().then(renderSearch).catch(()=>box.replaceChildren(h("p",{class:"empty",text:"予定を読み込めませんでした。電波を確認してください。"})));return;}
+  const keys=searchKeys(q);
+  const hit=allEv.filter(e=>{const t=norm([e.site,e.kako,shortSite(e.site),e.memo].join("|"));return keys.some(k=>t.includes(k));})
+    .sort((a,b)=>(b.date.localeCompare(a.date))||firstP(a)-firstP(b));
+  if(!hit.length){box.replaceChildren(h("p",{class:"empty",text:"「"+q+"」の予定は見つかりませんでした"}));return;}
+  // 人ごとの日数（何日も続く予定はその日数。休みは数えない）
+  const per={};const days=new Set();
+  for(const e of hit){if(e.site===OFF)continue;const n=evDays(e);
+    for(let i=0;i<n;i++)days.add(addDays(e.date,i));
+    for(const p of e.people||[])per[p]=(per[p]||0)+n;}
+  const ps=Object.keys(per).sort((a,b)=>per[b]-per[a]||(ORDER[a]??50)-(ORDER[b]??50));
+  const last=hit[0], first=hit[hit.length-1];
+  const sum=h("div",{class:"ssum"},
+    h("div",null,h("b",{text:hit.length+"件"}),"　"+days.size+"日分　",h("span",{class:"hint",style:{display:"inline"},text:first.date.replace(/-/g,"/")+" 〜 "+(last.end&&last.end>last.date?last.end:last.date).replace(/-/g,"/")})),
+    ps.length?h("div",{class:"pp"},ps.map(n=>h("span",{class:"pname",style:{background:lwBg(n),color:lwFg(n)},text:nick(n)+" "+per[n]+"日"}))):null,
+    keys.length>1?h("p",{class:"hint",text:"「"+keys.slice(1).join("」「")+"」でもさがしています"}):null);
+  const rows=hit.slice(0,sShow).map(e=>{
+    const w=parse(e.date).getDay(), y=e.date.slice(0,4);
+    const body=[h("span",{class:"bar",style:{background:lwBg((e.people||[])[0]||"")}}),
+      h("span",{class:"sd"+(w===0||HOLI[e.date]?" sun":""),text:y+"年 "+md(e.date)+(e.end&&e.end!==e.date?" 〜 "+md(e.end):"")}),
+      h("span",{class:"st",text:e.site===FACTORY&&e.kako?FACTORY+"　→ "+e.kako:(e.site||"（現場なし）")}),
+      (e.people||[]).length?h("span",{class:"pp"},(e.people||[]).map(n=>h("span",{class:"pname",style:{background:lwBg(n),color:lwFg(n)},text:otNick(e,n,e.date)}))):null,
+      e.memo?h("span",{class:"mm",text:e.memo}):null];
+    // 押すと、その日の予定へ飛ぶ
+    return h("li",null,h("button",{type:"button",class:"ev","aria-label":md(e.date)+"の予定を見る",onclick:()=>goDay(e.date)},body));
+  });
+  const more=hit.length>sShow?h("button",{type:"button",class:"btn ghost smore",onclick:()=>{sShow+=100;renderSearch();}},"もっと見る（あと"+(hit.length-sShow)+"件）"):null;
+  box.replaceChildren(sum,h("ul",{class:"evs"},rows),more);
+}
+function goDay(s){
+  if(view==="list"){view="month";}
+  person="すべて";store("kouken-yotei-person",person);renderPeople();
+  select(s);
+  $("calPanel").scrollIntoView({block:"start",behavior:reduceMotion()?"auto":"smooth"});
+}
+$("srchIn").addEventListener("input",e=>{clearTimeout(sT);sT=setTimeout(()=>{sq=e.target.value;sShow=60;renderSearch();},250);});
+$("srchIn").addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(sT);sq=e.target.value;sShow=60;renderSearch();e.target.blur();}});
+$("srchClr").addEventListener("click",()=>{$("srchIn").value="";sq="";renderSearch();});
 
 /* ---------- 起動 ---------- */
 let fbApp=null;
