@@ -1035,7 +1035,7 @@ function renderSearch(){
     return h("li",null,h("button",{type:"button",class:"ev","aria-label":md(e.date)+"の予定を見る",onclick:()=>goDay(e.date)},body));
   });
   const more=hit.length>sShow?h("button",{type:"button",class:"btn ghost smore",onclick:()=>{sShow+=100;renderSearch();}},"もっと見る（あと"+(hit.length-sShow)+"件）"):null;
-  box.replaceChildren(sum,h("ul",{class:"evs"},rows),more);
+  box.replaceChildren(...[sum,h("ul",{class:"evs"},rows),more].filter(Boolean));
 }
 function goDay(s){
   if(view==="list"){view="month";}
