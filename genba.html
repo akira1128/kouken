@@ -311,6 +311,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-top:12px}
 .info dt{color:var(--muted);font-size:13px;white-space:nowrap;padding-top:1px}
 .info dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .info dd.none{color:var(--muted)}
+/* 入場ルールは大事なので赤字で目立たせる（2026/12/11 ユーザー） */
+.info dt.rules{color:#d32f2f;font-weight:700}
+.info dd.rules{color:#d32f2f;font-weight:700;line-height:1.7;background:rgba(211,47,47,.07);border-left:3px solid #d32f2f;border-radius:4px;padding:6px 10px}
 /* この現場に行った人（予定表から） */
 .visits{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .visits li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--bg);font-size:14.5px}
@@ -1256,6 +1259,7 @@ function renderSite(){
   const inf=x.info||{};
   const val=(k,v)=>{
     if(!v)return h("dd",{class:"none",text:"―"});
+    if(k==="rules")return h("dd",{class:"rules",text:v});
     if(k==="address"){const q=encodeURIComponent(v.replace(/（.*?）/g,""));
       return h("dd",null,v,h("br"),h("a",{href:"https://www.google.com/maps/search/?api=1&query="+q,target:"_blank",rel:"noopener"},"地図を開く"),"　",
         h("a",{href:"https://www.google.com/maps/dir/?api=1&destination="+q+"&travelmode=transit",target:"_blank",rel:"noopener"},"今いる所からの行き方"));}
@@ -1275,7 +1279,7 @@ function renderSite(){
       (()=>{const lv=h("p",{class:"lastv",id:"lastVisit"});fillLastVisit(lv,x);return lv;})()),
     h("section",{class:"panel sec"},
       h("h3",null,"現場の情報",h("button",{type:"button",class:"btn ghost small",onclick:()=>needWho(()=>editInfo(x))},"書きかえる")),
-      h("dl",{class:"info"},FIELDS.flatMap(([k,l])=>[h("dt",{text:l}),val(k,inf[k])])),
+      h("dl",{class:"info"},FIELDS.flatMap(([k,l])=>[h("dt",{text:l,...(k==="rules"&&inf[k]?{class:"rules"}:{})}),val(k,inf[k])])),
       x.infoAt?h("p",{class:"hint",text:"最後に書きかえた人："+nick(x.infoBy)+"（"+md(ymd(new Date(x.infoAt)))+"）"}):null,
       // 準備ができたら、社員みんなの携帯に知らせる（西崎さんだけ 2026/11/03 ユーザー）
       editor==="西崎剣"?h("div",{class:"mtog"},h("button",{type:"button",class:"btn danger small",style:{width:"auto"},onclick:()=>announceSite(x)},"みんなに知らせる"),
