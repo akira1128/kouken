@@ -92,6 +92,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-top:12px}
 .usrc h4{margin:0 0 2px;font-size:14px;color:var(--nx)}
 .usrc-row{display:flex;gap:10px;font-size:13.5px}
 .usrc-row span{color:var(--muted)}
+.usrc-pdf{align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface)}
+.usrc-pdf .pdf{flex:none;font-size:10.5px;font-weight:800;color:#fff;background:#d32f2f;border-radius:4px;padding:2px 5px}
+.usrc-pdf .go{margin-left:auto;color:var(--nx)!important;font-weight:700;white-space:nowrap}
 .kbox{display:grid;gap:8px}
 .kbox h2{margin:0}
 .kup{border-top:1px solid var(--line);margin-top:8px;padding:10px 2px 6px;display:grid;gap:8px}
@@ -707,7 +710,10 @@ function uretSrcs(){
   const ss=sites.filter(x=>(x.urethane||[]).length);
   if(!ss.length)return null;
   return h("div",{class:"usrc"},h("h4",{text:"入っている工程表"}),
-    ss.map(x=>h("div",{class:"usrc-row"},h("b",{text:shortSite(x.name)}),h("span",{text:x.urethaneUpd?md2(x.urethaneUpd)+" 更新の工程表":"更新日不明"}))));
+    // 最新の工程表PDF（sites.urethanePdf {url,name}）があれば押して開ける（2026/12/11 ユーザー）
+    ss.map(x=>{const t=[h("b",{text:shortSite(x.name)}),h("span",{text:x.urethaneUpd?md2(x.urethaneUpd)+" 更新の工程表":"更新日不明"})];
+      return x.urethanePdf&&x.urethanePdf.url?h("a",{class:"usrc-row usrc-pdf",href:x.urethanePdf.url,target:"_blank",rel:"noopener"},h("span",{class:"pdf",text:"PDF"}),...t,h("span",{class:"go",text:"見る ›"}))
+        :h("div",{class:"usrc-row"},...t);}));
 }
 /* ---------- 工程表の写真（社員が現場で撮って送る→西崎さんが保存→Claudeが読んでウレタン予定に入れる 2026/10/31 ユーザー）
    koutei/{id}：小さい写真＋現場・送った人、kouteiFull/{id}：大きい写真 ---------- */
