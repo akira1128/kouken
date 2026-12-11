@@ -677,7 +677,8 @@ function uretCal(){
   for(let d=1;d<=days;d++){
     const key=y+"-"+p2(m+1)+"-"+p2(d), es=byDay[key]||[], wd=(lead+d-1)%7;
     cells.push(h("button",{type:"button",class:"uc-cell"+(es.length?" has":"")+(key===today?" today":"")+(key===uretDay?" sel":"")+(wd===0?" sun":wd===6?" sat":""),
-      onclick:()=>{uretDay=uretDay===key?"":key;renderSites();}},
+      onclick:()=>{uretDay=uretDay===key?"":key;renderSites();
+        const one=[...new Set(es.map(e=>e.site))];if(uretDay&&one.length===1&&one[0].urethaneImg)openUretImg(one[0]);}},
       h("span",{class:"uc-d",text:String(d)}),...es.slice(0,2).map(e=>h("span",{class:"uc-e",text:e.short})),es.length>2?h("span",{class:"uc-e more",text:"+"+(es.length-2)}):null));
   }
   // 押した日（なければ今月の予定）を下に一覧で出す
@@ -696,7 +697,7 @@ function uretCal(){
     uretPane(h("div",{class:"uc-wk"},..."日月火水木金土".split("").map((w,i)=>h("span",{class:i===0?"sun":i===6?"sat":"",text:w}))),
       h("div",{class:"uc-grid"},...cells),move),
     h("div",{class:"uc-list"},
-      Object.values(grp).length?Object.values(grp).map(({e,days})=>h("button",{type:"button",class:"uc-row",onclick:()=>openSite(e.site.id)},
+      Object.values(grp).length?Object.values(grp).map(({e,days})=>h("button",{type:"button",class:"uc-row",onclick:()=>e.site.urethaneImg?openUretImg(e.site):openSite(e.site.id)},
         h("b",{text:days.length>1?md2(days[0])+"〜"+md2(days[days.length-1]):md2(days[0])}),h("span",{text:shortSite(e.site.name)+"　"+e.label}))):
         h("p",{class:"empty",text:uretDay?"この日のウレタンはありません":"この月のウレタンはありません"})),
     uretSrcs(),
@@ -705,6 +706,18 @@ function uretCal(){
       kouteiList()))));
   return sec;
 }
+/* ウレタン予定の工程表を画像で出す（2026/12/11 ユーザー「カレンダーをタップしたら工程表の画像」）
+   画像は kouteiFull/uret_{現場id} の img（JPEG。ルールを足さずに済むよう工程表の写真と同じ所に置く）。sites.urethaneImg=true のとき。指で広げて拡大できる */
+function openUretImg(x){
+  const big=h("img",{class:"kbig",alt:"工程表",style:{touchAction:"pinch-zoom"}});
+  const wait=h("p",{class:"hint",text:"工程表を読み込んでいます…"});
+  getDoc(doc(fs,"kouteiFull","uret_"+x.id)).then(d=>{if(d.exists()){big.src=d.data().img;wait.remove();}else wait.textContent="工程表の画像がありません";}).catch(()=>{wait.textContent="読み込めませんでした。電波を確認してください。";});
+  let close;
+  close=openSheet(h("h2",{text:shortSite(x.name)+" の工程表"}),
+    h("p",{class:"hint",text:(x.urethaneUpd?md2(x.urethaneUpd)+" 更新の工程表。":"")+"指で広げると大きく見られます。"}),wait,big,
+    x.urethanePdf&&x.urethanePdf.url?h("a",{class:"btn ghost",href:x.urethanePdf.url,target:"_blank",rel:"noopener"},"PDFで開く（くっきり拡大）"):null,
+    h("button",{type:"button",class:"btn ghost",onclick:()=>{close();openSite(x.id);}},"この現場を見る"));
+}
 // ウレタン予定に入っている現場と、もとの工程表の更新日（2026/10/31 ユーザー）
 function uretSrcs(){
   const ss=sites.filter(x=>(x.urethane||[]).length);
@@ -712,6 +725,7 @@ function uretSrcs(){
   return h("div",{class:"usrc"},h("h4",{text:"入っている工程表"}),
     // 最新の工程表PDF（sites.urethanePdf {url,name}）があれば押して開ける（2026/12/11 ユーザー）
     ss.map(x=>{const t=[h("b",{text:shortSite(x.name)}),h("span",{text:x.urethaneUpd?md2(x.urethaneUpd)+" 更新の工程表":"更新日不明"})];
+      if(x.urethaneImg)return h("button",{type:"button",class:"usrc-row usrc-pdf",onclick:()=>openUretImg(x)},h("span",{class:"pdf",text:"工程表"}),...t,h("span",{class:"go",text:"見る ›"}));
       return x.urethanePdf&&x.urethanePdf.url?h("a",{class:"usrc-row usrc-pdf",href:x.urethanePdf.url,target:"_blank",rel:"noopener"},h("span",{class:"pdf",text:"PDF"}),...t,h("span",{class:"go",text:"見る ›"}))
         :h("div",{class:"usrc-row"},...t);}));
 }
