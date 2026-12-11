@@ -313,7 +313,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-top:12px}
 .info dd.none{color:var(--muted)}
 /* 入場ルールは大事なので赤字で目立たせる（2026/12/11 ユーザー） */
 .info dt.rules{color:#d32f2f;font-weight:700}
-.info dd.rules{color:#d32f2f;font-weight:700;line-height:1.7;background:rgba(211,47,47,.07);border-left:3px solid #d32f2f;border-radius:4px;padding:6px 10px}
+/* 1行ずつ見分けやすくする：見出し【】だけ赤、ルールは黒字＋赤い番号の札（2026/12/11 ユーザー「全部赤は見づらい」） */
+.info dd.rules{background:rgba(211,47,47,.05);border:1px solid rgba(211,47,47,.35);border-radius:8px;padding:4px 10px;white-space:normal}
+.info dd.rules .rh{color:#d32f2f;font-weight:700;padding:6px 0 4px}
+.info dd.rules ol{list-style:none;margin:0;padding:0}
+.info dd.rules li{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px dashed rgba(211,47,47,.3);line-height:1.5}
+.info dd.rules li:first-child{border-top:0}
+.info dd.rules li b{flex:none;min-width:1.6em;height:1.6em;border-radius:999px;background:#d32f2f;color:#fff;font-size:12px;display:grid;place-items:center;margin-top:1px}
 /* この現場に行った人（予定表から） */
 .visits{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .visits li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--bg);font-size:14.5px}
@@ -1259,7 +1265,13 @@ function renderSite(){
   const inf=x.info||{};
   const val=(k,v)=>{
     if(!v)return h("dd",{class:"none",text:"―"});
-    if(k==="rules")return h("dd",{class:"rules",text:v});
+    // 入場ルール：【】は見出し、「・」の行は番号つきで1つずつ分けて出す
+    if(k==="rules"){const out=[];let ol=null,n=0;
+      String(v).split(/\n/).map(t=>t.trim()).filter(Boolean).forEach(t=>{
+        if(/^【/.test(t)){ol=null;out.push(h("div",{class:"rh",text:t}));return;}
+        if(!ol){ol=h("ol");out.push(ol);}
+        ol.append(h("li",null,h("b",{text:String(++n)}),h("span",{text:t.replace(/^[・･\-]\s*/,"")})));});
+      return h("dd",{class:"rules"},...out);}
     if(k==="address"){const q=encodeURIComponent(v.replace(/（.*?）/g,""));
       return h("dd",null,v,h("br"),h("a",{href:"https://www.google.com/maps/search/?api=1&query="+q,target:"_blank",rel:"noopener"},"地図を開く"),"　",
         h("a",{href:"https://www.google.com/maps/dir/?api=1&destination="+q+"&travelmode=transit",target:"_blank",rel:"noopener"},"今いる所からの行き方"));}
