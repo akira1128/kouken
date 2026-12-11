@@ -715,7 +715,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("scrim").hidden&
 /* 現場の入力（上に手入力、下にえらぶボタン。新しい名前は覚えるかえらぶ。工場（加工）は加工する現場もえらぶ）
    予定を入れる画面と「この日だけ変える」画面で使う */
 function sitePicker(site0,kako0){
-  const known=[...new Set([FACTORY,OFF,...sites.map(s=>s.name),...remembered])];
+  // 「終わった」現場は下のえらぶボタンに出さない（2026/12/11 ユーザー）
+  const known=[...new Set([FACTORY,OFF,...sites.filter(s=>s.status!=="終わった").map(s=>s.name),...remembered])];
   const sIn=h("input",{class:"inp",type:"text",placeholder:"現場名を入れる（下からもえらべます）",value:site0||"",autocomplete:"off"});
   let rem=null;
   const remBtns=[["yes","覚える"],["no","今回だけ"]].map(([v,t])=>h("button",{type:"button","aria-pressed":"false",onclick:()=>{rem=v==="yes";remBtns.forEach(b=>b.setAttribute("aria-pressed",String(b===remBtns[v==="yes"?0:1])));}},t));
