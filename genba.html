@@ -311,6 +311,18 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-top:12px}
 .info dt{color:var(--muted);font-size:13px;white-space:nowrap;padding-top:1px}
 .info dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .info dd.none{color:var(--muted)}
+/* 持ち物チェックリスト */
+.ckbox .ckn{font-size:13px;color:var(--muted);font-weight:700}
+.cklist{display:grid;padding:0 14px 8px}
+.ckh{margin:12px 0 4px;font-size:13px;color:var(--muted)}
+.ck{display:flex;align-items:flex-start;gap:10px;padding:9px 2px;border-top:1px solid var(--line);cursor:pointer}
+.ck input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#2e7d32}
+.ckt{display:grid;gap:2px;flex:1;min-width:0}
+.ckt b{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
+.ckt small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.ck.on .ckt b{color:var(--muted);text-decoration:line-through}
+.ckt .ckby{color:#2e7d32;font-weight:700}
+.ckdel{flex:none;border:0;background:none;color:var(--muted);font-size:18px;line-height:1;padding:2px 6px;cursor:pointer}
 /* 入場ルールは大事なので赤字で目立たせる（2026/12/11 ユーザー） */
 .info dt.rules{color:#d32f2f;font-weight:700}
 /* 1行ずつ見分けやすくする：見出し【】だけ赤、ルールは黒字＋赤い番号の札（2026/12/11 ユーザー「全部赤は見づらい」） */
@@ -1247,6 +1259,35 @@ function amiBox(x){
     a.ductTitle?h("h4",{class:"vh",text:a.ductTitle}):null,(a.duct||[]).map(grp),
     (a.ductNotes||[]).map(t=>h("p",{class:"hint",text:t})));
 }
+/* ---------- 持ち物チェックリスト（2026/12/11 ユーザー：品物ごとにチェック1つ。押した人と日時を出す）
+   sites.checklist：{sub, items:[{sec,name,memo,done,doneBy,doneAt}]}。sec が変わるところで見出しを出す ---------- */
+function checkBox(x){
+  const c=x.checklist||{}, items=c.items||[];
+  const n=items.filter(i=>i.done).length;
+  const when=t=>{const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");};
+  const save=async list=>{try{await updateDoc(doc(fs,"sites",x.id),{"checklist.items":list});}catch(e){toast("保存できませんでした");}};
+  const toggle=async i=>{const who=me();if(!who){toast("右上の「使う人」で名前をえらんでください");return;}
+    const list=(x.checklist.items||[]).map((it,j)=>j!==i?it:(it.done?{...it,done:false,doneBy:"",doneAt:0}:{...it,done:true,doneBy:who,doneAt:Date.now()}));
+    await save(list);};
+  let sec=null;const rows=[];
+  items.forEach((it,i)=>{
+    if(it.sec&&it.sec!==sec){sec=it.sec;rows.push(h("h4",{class:"ckh",text:sec}));}
+    rows.push(h("label",{class:"ck"+(it.done?" on":"")},
+      h("input",{type:"checkbox",checked:!!it.done,onchange:()=>toggle(i)}),
+      h("span",{class:"ckt"},h("b",{text:it.name}),it.memo?h("small",{text:it.memo}):null,
+        it.done?h("small",{class:"ckby",text:"✓ "+((STAFF.find(([n])=>n===it.doneBy)||[,it.doneBy])[1]||"")+"　"+when(it.doneAt)}):null),
+      editor==="西崎剣"?h("button",{type:"button",class:"ckdel","aria-label":"消す",onclick:async e=>{e.preventDefault();
+        if(!confirm("「"+it.name+"」をリストから消しますか？"))return;await save(items.filter((_,j)=>j!==i));}},"×"):null));
+  });
+  const add=editor==="西崎剣"?h("button",{type:"button",class:"btn ghost small",onclick:async()=>{
+    const name=(prompt("足す品物の名前")||"").trim();if(!name)return;
+    const s2=(prompt("どこに入れますか（例：会社で用意する道具）",sec||"")||"").trim();
+    await save([...items,{sec:s2,name,memo:"",done:false,doneBy:"",doneAt:0}]);}},"＋ 品物を足す"):null;
+  return h("section",{class:"panel ckbox"},h("div",{class:"sec"},h("h3",null,"持ち物チェックリスト",h("span",{class:"ckn",text:n+" / "+items.length}))),
+    c.sub?h("p",{class:"hint",text:c.sub}):null,
+    items.length?h("div",{class:"cklist"},rows):h("p",{class:"empty",text:"まだ品物はありません"}),
+    add?h("div",{class:"sec"},add):null);
+}
 /* ---------- 比べる表（大阪南港の冷凍倉庫の比較など。会社用＝利益・契約金額は入れない 2026/10/31 ユーザー）
    sites.tables：[{title,sub,cols:[…],rows:[{k,v:[…],memo,b}],notes:[…]}]。横に長いので、表は横にずらして見る ---------- */
 function tableBox(t){
@@ -1321,6 +1362,7 @@ function renderSite(){
     // ないときは何も出さない（null を並べると「null」と字が出るので、配列で足す）
     ...((x.matome||[]).length?[matomeBox(x)]:[]),
     ...(x.ami?[amiBox(x)]:[]),
+    ...(x.checklist?[checkBox(x)]:[]),
     ...(x.tables||[]).map(tableBox),
     (()=>{const vb=h("section",{class:"panel",id:"visitBox"});fillVisits(vb,x);return vb;})(),
     h("section",{class:"panel"},h("div",{class:"sec"},h("h3",{text:"この現場の注文履歴（新しい順）"})),
