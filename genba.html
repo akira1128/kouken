@@ -1662,7 +1662,7 @@ async function ecSend(o,lines,btn){
    ECサイトがあるのはグラスロンだけ。関東ロックウールは轟さんにメールかLINE、村商はメール、日商機器はLINE（文をコピーして送る）。
    LINEで送るときは、配達日・時間・受け取りの人を先に決める */
 const VENDORS=[
-  {k:"グラスロン",how:["ec"]},
+  {k:"グラスロン",how:["ec","line"],atena:"東京グラスロン 荒井様"},  // ECにない材料は荒井さんにLINE（2026/12/19）
   {k:"関東ロックウール",lbl:"関東ロック",how:["mail","line"],to:"todoroki@kantorock.com",atena:"関東ロックウール株式会社　轟様"},
   {k:"村商",how:["mail"],to:"order@mura-sho.co.jp",atena:"村商 御中"},
   {k:"日商機器",how:["line"],atena:"日商機器株式会社 様"}];
