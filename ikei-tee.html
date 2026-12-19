@@ -313,6 +313,14 @@ function drawDev(circ,vals,R,r,al,tmax){
   if(off>0){const xz=zeroR?x1-off*sx:x0+off*sx;HH=H+18;
     s+=`<path d="M${xz.toFixed(1)} 14 V${(base+24).toFixed(1)}" stroke="var(--cut)" stroke-width="1.5" stroke-dasharray="4 3"/>`+
        `<text x="${xz.toFixed(1)}" y="${(base+38).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--cut)">0</text>`;}
+  // 展開図を四角で囲う（ジャケットの板の形。現場で加工しやすい）（2026/12/19 ユーザー）
+  s=`<rect x="${x0}" y="8" width="${(x1-x0).toFixed(1)}" height="${(base-8).toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`+s;
+  // いちばん下に「円周の長さ」の寸法線（はしからはしまで）（2026/12/19 ユーザー）
+  {const yd=HH+2, a=5;
+    s+=`<path d="M${x0} ${(base+4).toFixed(1)} V${(yd+6).toFixed(1)} M${x1} ${(base+4).toFixed(1)} V${(yd+6).toFixed(1)}" stroke="var(--muted)" stroke-width="1"/>`+
+       `<path d="M${x0} ${yd} H${x1} M${x0+a} ${yd-a/1.6} L${x0} ${yd} L${x0+a} ${yd+a/1.6} M${x1-a} ${yd-a/1.6} L${x1} ${yd} L${x1-a} ${yd+a/1.6}" stroke="var(--ink)" stroke-width="1.3" fill="none"/>`+
+       `<text x="${W/2}" y="${yd+20}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">円周の長さ　${fmt(circ)}mm</text>`;
+    HH=yd+28;}
   $("dev").setAttribute("viewBox",`0 0 ${W} ${HH.toFixed(0)}`);$("dev").innerHTML=s;
   $("cap").textContent="横：枝管の円周（"+fmt(circ)+"mm）を8等分。下の数字は"+(zeroR?"右":"左")+(off>0?"から"+fmt(off)+"mmの所（赤い0）からの長さ。"+(zeroR?"右":"左")+"側は−。山と8等分の線も"+fmt(off)+"mmずらしてある。":"はし（0）からの長さ。")+"縦の数字は下の線から測る。赤い線が切り口"+(big?"（高さは見やすく拡大）":"");
 }
