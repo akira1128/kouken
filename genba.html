@@ -424,6 +424,7 @@ label.fl em{font-style:normal;font-weight:400;color:var(--muted);font-size:12px}
   padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;max-width:calc(100% - 32px);text-align:center}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
 .vrow{margin-top:8px;border-top:1px dashed #d0d7e2;padding-top:8px}.vpick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 6px}.vpick button{border:1px solid #c9d3e3;background:#fff;border-radius:8px;padding:6px 2px;font-size:13px;font-weight:700}.vpick button[aria-pressed="true"]{background:#1f4e9c;color:#fff;border-color:#1f4e9c}
+#vOrders .stseg{margin:6px 0 4px}.ordsec{margin:14px 0 4px;padding:6px 10px;border-radius:8px;background:#eef3fb;color:#1f4e9c;font-size:15px}
 </style>
 </head>
 <body>
@@ -1714,6 +1715,7 @@ async function vendorLine(o,V){
 }
 
 /* ---------- 注文の記録（日付ごと） ---------- */
+let ordUndone=!!store("kouken-ord-undone");  // 注文していないものを上に（覚えておく）
 let ordSite="";  // 開くたびに「すべての現場」から（覚えない 2026/10/31 ユーザー）
 function siteFilter(val,on){
   const used=[...new Set(orders.map(o=>o.siteId))];
@@ -1726,12 +1728,17 @@ function renderOrders(){
   // 配達日の新しい順に並べる。配達日が入っていない注文は注文日の所に置く（2026/11/04 ユーザー）
   const dk=o=>(o.ddate?o.ddate+"|d":o.date+"|o");
   const list=orders.filter(o=>!ordSite||o.siteId===ordSite).slice().sort((a,b)=>(b.ddate||b.date||"").localeCompare(a.ddate||a.date||"")||(b.at||0)-(a.at||0));
-  const days=[...new Set(list.map(dk))];
+  const byDay=arr=>[...new Set(arr.map(dk))].flatMap(k=>{const [d,t]=k.split("|"),g=arr.filter(o=>dk(o)===k);
+      return [h("h4",{class:"dayh",text:(t==="d"?"配達 "+md(d):"注文 "+md(d)+"（配達日なし）")+"　"+g.length+"件"}),...g.map(orderRow)];});
+  // 「注文していないものを上に」：注文済みのチェックがないものを上にまとめる（2026/12/19 ユーザー）
+  const undone=list.filter(o=>!o.done), dn=list.filter(o=>o.done);
+  const seg=h("div",{class:"stseg"},[["day","日付順"],["undone","注文していないものを上に"]].map(([k,t])=>h("button",{type:"button","aria-pressed":String((ordUndone?"undone":"day")===k),
+    onclick:()=>{ordUndone=k==="undone";store("kouken-ord-undone",ordUndone?"1":"");renderOrders();}},t)));
   box.replaceChildren(h("section",{class:"panel"},
-    h("div",{class:"tools",style:{gridTemplateColumns:"1fr"}},siteFilter(ordSite,v=>{ordSite=v;renderOrders();})),
-    list.length?days.flatMap(k=>{const [d,t]=k.split("|"),g=list.filter(o=>dk(o)===k);
-      return [h("h4",{class:"dayh",text:(t==="d"?"配達 "+md(d):"注文 "+md(d)+"（配達日なし）")+"　"+g.length+"件"}),...g.map(orderRow)];}):
-      h("p",{class:"empty",text:"まだ注文はありません。現場の画面の「この現場の材料を頼む」から頼めます。"})));
+    h("div",{class:"tools",style:{gridTemplateColumns:"1fr"}},siteFilter(ordSite,v=>{ordSite=v;renderOrders();})),seg,
+    !list.length?h("p",{class:"empty",text:"まだ注文はありません。現場の画面の「この現場の材料を頼む」から頼めます。"}):
+    ordUndone?[h("h3",{class:"ordsec",text:"まだ注文していない　"+undone.length+"件"}),...(undone.length?byDay(undone):[h("p",{class:"hint",text:"注文していないものはありません。"})]),
+      h("h3",{class:"ordsec",text:"注文済み　"+dn.length+"件"}),...byDay(dn)]:byDay(list)));
 }
 
 /* ---------- 集計（材料ごとの合計） ---------- */
