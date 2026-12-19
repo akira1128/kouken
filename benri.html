@@ -65,28 +65,15 @@ a.card:active{transform:scale(.98)}
       <b>ラッキングのチーズ</b>
       <span>枝管の切り口の寸法（8等分）</span>
     </a>
+    <a class="card" href="elbow.html">
+      <span class="ic"><svg viewBox="0 0 28 28" stroke-linejoin="round"><path d="M26 26V16.1L9.2 23V26Z"/><path d="M26 16.1L11.9 2L5 18.8L9.2 23Z" fill="currentColor" fill-opacity=".25"/><path d="M11.9 2H2V18.8H5Z"/></svg></span>
+      <b>保温筒のエルボ</b>
+      <span>保温筒の切り寸法（3等分・4等分）</span>
+    </a>
   </div>
   <p class="note">ほかのツールはこれから増やします。</p>
 </main>
 <script type="module" src="member-only.js"></script>
-<script type="module">
-/* 保温筒のエルボは、今は西崎さんの携帯だけに出す（2026/12/19 ユーザー「自分にだけ公開」）。絵は中の「組み上がり」の図（はし・中・はし） */
-import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {FIREBASE_CONFIG} from "./firebase-config.js";
-try{
-  // ふだんのアプリと同じ接続を使う（別の名前にすると別人あつかいになる）
-  const app=getApps().length?getApp():initializeApp(FIREBASE_CONFIG),auth=getAuth(app);
-  await signInAnonymously(auth);
-  const ed=await getDoc(doc(getFirestore(app),"editors",auth.currentUser.uid));
-  if(ed.exists()&&ed.data().name==="西崎剣"){
-    const a=document.createElement("a");a.className="card";a.href="elbow.html";
-    a.innerHTML='<span class="ic"><svg viewBox="0 0 28 28" stroke-linejoin="round"><path d="M26 26V16.1L9.2 23V26Z"/><path d="M26 16.1L11.9 2L5 18.8L9.2 23Z" fill="currentColor" fill-opacity=".25"/><path d="M11.9 2H2V18.8H5Z"/></svg></span><b>保温筒のエルボ</b><span>保温筒の切り寸法（3等分・4等分）・西崎さんだけ</span>';
-    document.querySelector(".grid").appendChild(a);
-  }
-}catch(e){}
-</script>
 <script type="module" src="log.js"></script>
 </body>
 </html>
