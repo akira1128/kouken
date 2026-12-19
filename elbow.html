@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ja" translate="no" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light only">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>エルボの切り寸法｜株式会社コウケン</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="コウケン">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* 便利ツール：エルボの切り寸法（2026/12/19 ユーザー）
+   配管のエルボに、GW保温筒を切って（3等分・4等分のエビ）付けるときの切り寸法。
+   エルボの寸法（中心から端まで）はネットの寸法表から。保温筒の厚みは 100A以上25t・それ未満20t（変えられる）。
+   数は小数1けたで切り捨て（チーズと同じ） */
+:root{
+  color-scheme:light;
+  --bg:#eaf1f8; --surface:#ffffff; --line:#cbdaea; --ink:#0d1a27; --muted:#465b70;
+  --accent:#0b5cab; --accent-ink:#ffffff; --accent-soft:#dceafa;
+  --pipe:#f4f7fb; --pipe-line:#7d8fa3; --cut:#c2410c;
+  --shadow:0 1px 2px rgba(10,40,70,.07);
+  --f-body:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;padding-bottom:env(safe-area-inset-bottom,0px)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+header.topbar{position:sticky;top:0;z-index:5;background:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow);padding-top:env(safe-area-inset-top,0px)}
+.topbar-in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px;
+  padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+.mark{display:block;width:40px;height:36px;border-radius:9px;background:#fff;padding:3px 4px;flex:none}
+.mark img{display:block;width:100%;height:100%;object-fit:contain}
+.brand{font-weight:700;font-size:16px;letter-spacing:.04em;line-height:1.25}
+.brand small{display:block;font-size:11px;font-weight:500;opacity:.78;letter-spacing:.06em}
+.brandrow{display:flex;align-items:center;gap:10px;min-width:0}
+a.brandrow{color:inherit;text-decoration:none}
+.brandrow .back{display:grid;justify-items:center;align-content:center;flex:none;min-width:44px;height:46px;margin:-4px -2px -4px -8px;border-radius:10px;
+  background:rgba(255,255,255,.16);line-height:1;padding:0 5px 3px}
+.brandrow .back b{font-size:26px;font-weight:400;line-height:.9}
+.brandrow .back .backlbl{font-size:10.5px;font-weight:700;letter-spacing:.06em}
+a.brandrow:active .back{background:rgba(255,255,255,.3)}
+main{max-width:640px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+
+
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:11px;padding:7px 12px;font-weight:700;font-size:15px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.row{margin:0 0 10px}.row>small{display:block;font-size:12.5px;color:var(--muted);font-weight:700;margin:0 2px 4px}
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.sizes button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 0;font-weight:700;font-size:15px;box-shadow:var(--shadow)}
+.sizes button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.sum{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:4px 0 10px}
+.sum div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.sum small{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.sum b{font-size:19px;font-variant-numeric:tabular-nums}.sum b i{font-style:normal;font-size:12px;color:var(--muted);margin-left:2px}
+.sum b em{display:block;font-style:normal;font-size:11px;font-weight:500;color:var(--muted)}
+.pc{padding:10px 8px 8px;margin-bottom:10px}.pc h3{margin:0 4px 6px;font-size:16px}.pc h3 span{font-size:12.5px;color:var(--muted);font-weight:500;margin-left:6px}
+.pc svg{display:block;width:100%;height:auto;overflow:visible}
+.pc .cap{font-size:12px;color:var(--muted);text-align:center;margin:4px 0 0}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 4px;border-top:1px solid var(--line);text-align:center;font-size:15px}th{font-size:12px;color:var(--muted);font-weight:700}td b{font-size:17px}
+.warn{background:#fff4e5;border:1px solid #f3c98b;color:#7a4500;border-radius:10px;padding:8px 10px;font-size:13px;margin:0 0 10px}.warn:empty{display:none}
+.note{font-size:12px;color:var(--muted);margin:10px 2px 0;line-height:1.6}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <a class="brandrow" href="benri.html" aria-label="便利ツールにもどる"><span class="back" aria-hidden="true"><b>‹</b><span class="backlbl">もどる</span></span><span class="mark"><img src="logo.png" alt=""></span><div class="brand">エルボの切り寸法<small>便利ツール</small></div></a>
+</div></header>
+<main id="main" hidden>
+  <div class="row"><small>エルボの種類</small><span class="seg" id="tp" role="group" aria-label="エルボの種類"></span></div>
+  <div class="row"><small>サイズ</small><div class="sizes" id="sz" role="group" aria-label="サイズ"></div></div>
+  <div class="row" style="display:flex;gap:14px;flex-wrap:wrap">
+    <div><small style="display:block;font-size:12.5px;color:var(--muted);font-weight:700;margin:0 2px 4px">保温の厚み</small><span class="seg" id="th" role="group" aria-label="保温の厚み"></span></div>
+    <div><small style="display:block;font-size:12.5px;color:var(--muted);font-weight:700;margin:0 2px 4px">角度</small><span class="seg" id="ag" role="group" aria-label="角度"></span></div>
+    <div><small style="display:block;font-size:12.5px;color:var(--muted);font-weight:700;margin:0 2px 4px">割り方</small><span class="seg" id="dv" role="group" aria-label="割り方"></span></div>
+  </div>
+  <div class="sum" id="sum"></div>
+  <p class="warn" id="warn"></p>
+  <div id="pcs"></div>
+  <p class="note" id="note"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fix1=x=>Math.floor(x*10+1e-6)/10;      // 小数1けたで切り捨て（チーズと同じ）
+// 小数点は載せない・四捨五入（2026/12/19 ユーザー）
+const fmt=x=>String(Math.round(x));
+const fmtA=x=>fix1(x).toFixed(2).replace(/\.?0+$/,"");   // 角度だけは小数あり（11.25°など）
+// 間の長さは、画面に出している数（切り捨てたあと）どうしの差にする（97.1−29＝68.1）
+const dif=(a,b)=>String(Math.abs(Math.round(a)-Math.round(b)));   // 四捨五入した数どうしの差（表の数字と合う）
+// 配管用炭素鋼鋼管（SGP）の外径（GW保温筒の内径はこれに合わせてある）
+const OD={15:21.7,20:27.2,25:34.0,32:42.7,40:48.6,50:60.5,65:76.3,80:89.1,100:114.3,125:139.8,150:165.2,200:216.3,250:267.4,300:318.5};
+/* エルボの「中心から端まで」の寸法（mm）。ネットの寸法表から（2026/12/19）
+   s＝表のサイズ、c＝中心から端まで、a＝保温筒のサイズ（A）、od＝管の外径 */
+const TYPES=[
+  {k:"tekkan",n:"鉄管用エルボ",src:"ねじ込み式可鍛鋳鉄製管継手 エルボ（JIS B 2301）",
+   // c45＝45°エルボの中心〜端（JIS B 2301）
+   rows:[[15,27,21],[20,32,25],[25,38,29],[32,46,34],[40,48,37],[50,57,42],[65,69,49],[80,78,54],[100,97,65],[125,113,74],[150,132,85]].map(([s,c,c45])=>({s:s+"A",c,c45,a:s}))},
+  {k:"su",n:"Suエルボ",src:"ステンレス プレス式エルボ（SUSプレス）。保温筒は 20Su→15A、25Su→20A、30Su→25A、40Su→32A、50Su→40A、60Su→50A",
+   rows:[[20,58,15,42],[25,66,20,46],[30,91,25,66],[40,110,32,78],[50,122,40,87],[60,150,50,109]].map(([s,c,a,c45])=>({s:s+"Su",c,a,c45}))},
+  {k:"yoS",n:"溶接ショートエルボ",src:"突合せ溶接式管継手 90°エルボ ショート（JIS B 2311、R＝1.0D）",
+   rows:[[25,25.4],[32,31.8],[40,38.1],[50,50.8],[65,63.5],[80,76.2],[100,101.6],[125,127],[150,152.4],[200,203.2],[250,254],[300,304.8]].map(([s,c])=>({s:s+"A",c,a:s,c45:c*Math.tan(Math.PI/8)}))},   // 溶接の45°は90°と同じR
+  {k:"yoL",n:"溶接ロングエルボ",src:"突合せ溶接式管継手 90°エルボ ロング（JIS B 2311、R＝1.5D）",
+   rows:[[15,38.1],[20,38.1],[25,38.1],[32,47.6],[40,57.2],[50,76.2],[65,95.3],[80,114.3],[100,152.4],[125,190.5],[150,228.6],[200,304.8],[250,381],[300,457.2]].map(([s,c])=>({s:s+"A",c,a:s,c45:c*Math.tan(Math.PI/8)}))},
+  {k:"enbi",n:"塩ビ管エルボ",src:"塩ビ DV継手 90°エルボ（DV-DL）の L 寸法。保温筒は 40→40A、50→50A、65→65A、75→80A、100→100A、125→125A、150→150A",
+   rows:[[40,49,40,48],[50,58,50,60],[65,77,65,76],[75,88,80,89],[100,112,100,114],[125,140,125,140],[150,168,150,165]].map(([s,c,a,od])=>({s:s,c,a,od,c45:null}))}   // 塩ビは90°だけ
+];
+// 厚み：20・30・40・50t。100A以上は20tが無いので25tから（2026/12/19 ユーザー）
+const thkOf=a=>a>=100?[25,30,40,50]:[20,30,40,50];
+const st={tp:"tekkan",sz:"",t:0,dv:3,ang:90};
+try{const o=JSON.parse(localStorage.getItem("kouken-elbow")||"{}");if(o.tp)st.tp=o.tp;if(o.dv)st.dv=o.dv;if(o.ang)st.ang=o.ang;}catch(e){}
+const segBtns=(el,items,cur,on)=>{el.innerHTML="";items.forEach(([v,l])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.setAttribute("aria-pressed",String(v===cur));b.onclick=()=>on(v);el.appendChild(b);});};
+function render(){
+  const T=TYPES.find(x=>x.k===st.tp);
+  if(!T.rows.some(r=>r.s===st.sz))st.sz=T.rows[Math.min(2,T.rows.length-1)].s;
+  const r=T.rows.find(x=>x.s===st.sz);
+  const TL=thkOf(r.a);
+  const t=TL.includes(st.t)?st.t:TL[0];   // ふだんは 100A未満20t・100A以上25t
+  segBtns($("tp"),TYPES.map(x=>[x.k,x.n]),st.tp,v=>{st.tp=v;st.t=0;save();render();});
+  segBtns($("sz"),T.rows.map(x=>[x.s,x.s]),st.sz,v=>{st.sz=v;st.t=0;render();});
+  segBtns($("th"),TL.map(x=>[x,x+"t"]),t,v=>{st.t=v;render();});
+  // 塩ビは90°だけ（2026/12/19 ユーザー）
+  const can45=T.rows.some(x=>x.c45!=null);
+  $("ag").parentElement.hidden=!can45;
+  segBtns($("ag"),[[90,"90°"],[45,"45°"]],st.ang,v=>{st.ang=v;save();render();});
+  segBtns($("dv"),[[3,"3等分"],[4,"4等分"]],st.dv,v=>{st.dv=v;save();render();});
+  // 45°も作る（2026/12/19 ユーザー）。曲がりの半径 R＝中心〜端 ÷ tan(角度/2)（90°なら中心〜端そのまま）
+  const ang=can45?st.ang:90;
+  const Th=ang*Math.PI/180, C=ang===90?r.c:r.c45;
+  const od=r.od||OD[r.a], ro=od/2+t, R=C/Math.tan(Th/2), circ=2*Math.PI*ro;
+  const n=st.dv, al=Th/(2*(n-1));   // はしの1枚の角度（90°：3等分22.5°・4等分15°／45°：3等分11.25°・4等分7.5°）
+  const tn=Math.tan(al);
+  $("sum").innerHTML=
+    `<div><small>保温筒</small><b>${r.a}A × ${t}t<em>外径 ${fmt(od+2*t)}φ</em></b></div>`+
+    `<div><small>保温筒の外周</small><b>${fmt(circ)}<i>mm</i></b></div>`+
+    `<div><small>${ang}°エルボ 中心〜端</small><b>${fmt(C)}<i>mm</i></b></div>`+
+    `<div><small>割り方</small><b>${n}等分<em>はし ${fmtA(al*180/Math.PI)}°×2${n>2?"・中 "+fmtA(2*al*180/Math.PI)+"°×"+(n-2):""}</em></b></div>`;
+  $("warn").textContent=R<ro?"エルボが小さく、腹（内側）の寸法がマイナスになります。腹側は0（とがらせる）で切って、すき間はあとで詰めてください。":"";
+  // 8等分の線の高さ：背（外側）を0番として、h＝(R＋ro・cosθ)・tan（はしの角度）
+  const hs=k=>(R+ro*Math.cos(2*Math.PI*k/8))*tn;
+  const pieces=[{nm:"はしの1枚",sub:"2枚（片方はまっすぐ・片方を斜めに切る）",m:1},n>2?{nm:"まん中の1枚",sub:(n-2)+"枚（両側を斜めに切る。数字は片側の分×2）",m:2}:null].filter(Boolean);
+  const one=oneTube([...Array(9)].map((_,k)=>Math.max(0,hs(k))),ro,n);
+  const oneHtml=`<section class="panel pc"><h3>1本の筒から切る<span>保温筒 ${fmt(one.T)}mm を用意</span></h3>${one.svg}${one.tbl}
+      <p class="cap">右のはし（まっすぐ・切りはじめ）から、線0（背）と線4（腹）に印をつけて、ななめに結んで切る。切ったら、1枚ずつ向きを返して はし→中→はし の順に組む</p></section>`;
+  $("pcs").innerHTML=oneHtml+`<section class="panel pc"><h3>組み上がり<span>${ang}°・${n}等分（はし2枚${n>2?"・中"+(n-2)+"枚":""}）</span></h3>${whole(R,ro,n,al,Th)}</section>`+pieces.map(p=>{
+    const v=[...Array(9)].map((_,k)=>Math.max(0,hs(k))*p.m);
+    return `<section class="panel pc"><h3>${p.nm}<span>${p.sub}</span></h3>${tube(v,ro,p.m)}
+      <table><tr><th>線0（背）</th><th>線4（腹）</th></tr><tr><td><b>${fmt(v[0])}</b></td><td><b>${fmt(v[4])}</b></td></tr></table></section>`;
+  }).join("");
+  $("note").innerHTML="寸法は「"+T.src+"」の中心から端までの長さ（ネットの寸法表）。メーカーで少しちがうことがあります。<br>線0（背）と線4（腹）の長さに印をつけて、ななめに結んで切ります（背＝エルボの外側、腹＝内側）。";
+}
+// 筒の絵：1枚の保温筒を少しななめから見た形。外周の8等分の線のうち、手前の0〜4番を引いて長さを書く（2026/12/19 ユーザー「平の図ではなく筒状で」）
+//   v＝線ごとの長さ、m＝1（はし：左はまっすぐ）／2（まん中：両側ななめ）
+function tube(v,ro,m){
+  const W=340,L=Math.max(...v,0.0001),sy=Math.min(62/ro,1e9),ob=0.2;   // ob＝奥行きの見え方
+  const sx=Math.min((m===1?200:220)/L,Math.max(sy,(m===1?190:210)/L)), big=sx>sy*1.05;   // 短い筒は長さだけ見やすく拡大
+  const s=sy, cy=22+ro*s, x0=34, xc=W/2;
+  const P=(th,len,side)=>{   // th＝背からの角度、len＝その線の長さ、side＝-1左はし／1右はし
+    const dx=ro*s*ob*Math.sin(th), y=cy-ro*s*Math.cos(th);
+    const x=m===1?(side<0?W-x0:W-x0-len*sx):xc+side*len*sx/2;   // はしの1枚は右がまっすぐ・左が切り口（右から測る 2026/12/19）
+    return [x+dx,y];};
+  const hAt=th=>{const c=Math.cos(th);return (v[0]+v[4])/2+(v[0]-v[4])/2*c;};   // その角度の線の長さ
+  const ring=side=>{let d="";for(let k=0;k<=72;k++){const th=2*Math.PI*k/72;const [x,y]=P(th,hAt(th),side);d+=(k?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);}return d+"Z";};
+  const [lt0,lt0y]=P(0,v[0],-1),[rt0,rt0y]=P(0,v[0],1),[lb,lby]=P(Math.PI,v[4],-1),[rb,rby]=P(Math.PI,v[4],1);
+  let g=`<path d="M${lt0.toFixed(1)} ${lt0y.toFixed(1)} L${rt0.toFixed(1)} ${rt0y.toFixed(1)} L${rb.toFixed(1)} ${rby.toFixed(1)} L${lb.toFixed(1)} ${lby.toFixed(1)}Z" fill="var(--accent-soft)" opacity=".55"/>`;
+  g+=`<path d="${ring(-1)}" fill="#fff" stroke="var(--ink)" stroke-width="1.5" opacity=".95"/>`;
+  g+=`<path d="M${lt0.toFixed(1)} ${lt0y.toFixed(1)} L${rt0.toFixed(1)} ${rt0y.toFixed(1)} M${lb.toFixed(1)} ${lby.toFixed(1)} L${rb.toFixed(1)} ${rby.toFixed(1)}" stroke="var(--ink)" stroke-width="1.8"/>`;
+  [0,4].forEach(k=>{const th=Math.PI*k/4;const [xa,ya]=P(th,v[k],-1),[xb,yb]=P(th,v[k],1);
+    g+=`<path d="M${xa.toFixed(1)} ${ya.toFixed(1)} L${xb.toFixed(1)} ${yb.toFixed(1)}" stroke="var(--accent)" stroke-width="${k===0||k===4?2.2:1.6}"/>`+
+       (m===1?`<text x="${(xb-8).toFixed(1)}" y="${(yb+5).toFixed(1)}" text-anchor="end" font-size="14" font-weight="700" fill="var(--ink)" stroke="#fff" stroke-width="3.5" paint-order="stroke">${fmt(v[k])}</text>`
+             :`<text x="${((xa+xb)/2).toFixed(1)}" y="${(ya-4).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)" stroke="#fff" stroke-width="3.5" paint-order="stroke">${fmt(v[k])}</text>`);});
+  g+=`<path d="M${rt0.toFixed(1)} ${rt0y.toFixed(1)}L${rb.toFixed(1)} ${rby.toFixed(1)}" stroke="var(--cut)" stroke-width="3"/>`;   // 切り口は1本の線
+  if(m===2)g=g.replace(`<path d="${ring(-1)}" fill="#fff" stroke="var(--ink)" stroke-width="1.5" opacity=".95"/>`,`<path d="M${lt0.toFixed(1)} ${lt0y.toFixed(1)}L${lb.toFixed(1)} ${lby.toFixed(1)}" stroke="var(--cut)" stroke-width="3"/>`);
+  const H=cy+ro*s+34;
+  g+=`<text x="${W/2}" y="${(H-8).toFixed(1)}" text-anchor="middle" font-size="12" fill="var(--muted)">右＝まっすぐ・上＝背・下＝腹・赤＝切り口${big?"（長さは拡大）":""}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" aria-hidden="true">${g}</svg>`;
+}
+// 1本の筒から続けて切る（2026/12/19 ユーザー「はしとまん中を合体させて1本の筒から」「筒は1mにして」）
+//   右のはし（まっすぐ）から順に はし→中→…→はし で1個分（切りはじめは右 2026/12/19）。1枚ごとに向きを返すので、線0と線4の長さが入れかわる。
+//   切る所は、どれも右のはしから測った長さ（線0と線4）。h＝はしの1枚の線ごとの長さ
+function oneTube(h,ro,n){
+  const pc=[...Array(n)].map((_,i)=>({m:(i===0||i===n-1)?1:2,f:i%2===1}));
+  const len=(p,k)=>p.m*(p.f?h[4-k]:h[k]);        // 返した1枚は 線k ＝ 4−k番の長さ
+  const one=[];let acc=[0,0,0,0,0];
+  pc.forEach((p,i)=>{acc=acc.map((a,k)=>a+len(p,k));if(i<n-1)one.push(acc.slice());});
+  const T=acc[0];                                  // 1個分の長さ（どの線でも同じ）
+  // 1mの筒のモデルはやめた（2026/12/19 ユーザー「1mのモデルはやっぱなし」）→ エルボ1個分の筒だけ
+  const sets=1;
+  const cuts=one.map(c=>({c,st:false,no:1}));
+  const Lt=T;
+  const W=340,x0=18,sx=(W-50)/Lt,sy=Math.min(34/ro,1e9),ob=0.2,cy=92+ro*sy;
+  const P=(th,pos)=>[x0+(Lt-pos)*sx+ro*sy*ob*Math.sin(th),cy-ro*sy*Math.cos(th)];   // 切りはじめは右のはし（2026/12/19 ユーザー）
+  const at=(c,th)=>(c[0]+c[4])/2+(c[0]-c[4])/2*Math.cos(th);
+  const ring=f=>{let d="";for(let k=0;k<=72;k++){const th=2*Math.PI*k/72;const [x,y]=P(th,f(th));d+=(k?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);}return d+"Z";};
+  const [a0,a0y]=P(0,0),[b0,b0y]=P(0,Lt),[a4,a4y]=P(Math.PI,0),[b4,b4y]=P(Math.PI,Lt);
+  let g=`<path d="M${a0} ${a0y}L${b0} ${b0y}L${b4} ${b4y}L${a4} ${a4y}Z" fill="var(--accent-soft)" opacity=".55"/>`+
+    `<path d="${ring(()=>0)}" fill="#fff" stroke="var(--ink)" stroke-width="1.5"/>`+
+    `<path d="M${a0} ${a0y}L${b0} ${b0y}M${a4} ${a4y}L${b4} ${b4y}" stroke="var(--ink)" stroke-width="1.8"/>`+
+    `<path d="${ring(()=>Lt)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+  const labT=[], labB=[];
+  cuts.forEach(o=>{
+    {const [xt,yt]=P(0,o.c[0]),[xd,yd]=P(Math.PI,o.c[4]);   // 切り口は1本の線（2重だと分かりにくい 2026/12/19 ユーザー）
+     g+=`<path d="M${xt.toFixed(1)} ${yt.toFixed(1)}L${xd.toFixed(1)} ${yd.toFixed(1)}" stroke="var(--cut)" stroke-width="3"/>`+
+        // 上の印と下の印の間の長さ（ななめのずれ）（2026/12/19 ユーザー）
+        // 案1（2026/12/19 ユーザー）：青い数字は白い枠で囲んで、赤い線の真ん中に
+        (()=>{const t=dif(o.c[0],o.c[4]),w=t.length*8.6+14,mx=(xt+xd)/2,my=(yt+yd)/2;
+          return `<rect x="${(mx-w/2).toFixed(1)}" y="${(my-11).toFixed(1)}" width="${w.toFixed(1)}" height="22" rx="4" fill="#fff" stroke="var(--accent)" stroke-width="1.5"/>`+
+                 `<text x="${mx.toFixed(1)}" y="${(my+5.5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--accent)">${t}</text>`;})();}
+    {const [xt,yt]=P(0,o.c[0]),[xd,yd]=P(Math.PI,o.c[4]);
+      labT.push([xt,yt,fmt(o.c[0])]);labB.push([xd,yd,fmt(o.c[4])]);}});
+  // 数字が近くて重なるときは1段ずらす（4等分など 2026/12/19）
+  const place=(arr,dir)=>{arr.sort((a,b)=>a[0]-b[0]);let last=[-1e9,-1e9];
+    arr.forEach(([x,y,t])=>{const w=t.length*9+6;let r=0;if(x-w/2<last[0]+4)r=last[1]===0?1:0;if(r===0)last[0]=x+w/2;else last=[x+w/2,1];if(r===0)last[1]=0;
+      g+=`<text x="${x.toFixed(1)}" y="${(dir<0?y-8-r*18:y+19+r*18).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--cut)">${t}</text>`;});};
+  place(labT,-1);place(labB,1);
+  for(let j=0;j+1<cuts.length;j++){const a=cuts[j].c[0],b=cuts[j+1].c[0];const [x1,y1]=P(0,a),[x2]=P(0,b);
+    const t=dif(b,a), yy=y1-48-((Math.abs(x2-x1)<t.length*9+8&&j%2===1)?18:0);
+    g+=`<path d="M${x1.toFixed(1)} ${yy.toFixed(1)}H${x2.toFixed(1)}M${x1.toFixed(1)} ${(yy-7).toFixed(1)}V${(yy+7).toFixed(1)}M${x2.toFixed(1)} ${(yy-7).toFixed(1)}V${(yy+7).toFixed(1)}" stroke="var(--accent)" stroke-width="1.5"/>`+
+       `<text x="${((x1+x2)/2).toFixed(1)}" y="${(yy-6).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--accent)">${t}</text>`;}
+  const H=cy+ro*sy+64;
+  g+=`<text x="${W/2}" y="${(H-6).toFixed(1)}" text-anchor="middle" font-size="12" fill="var(--muted)">赤＝右のはしから　青＝間の長さ　上＝背・下＝腹</text>`;
+  const svg=`<svg viewBox="0 0 ${W} ${H.toFixed(0)}" aria-hidden="true">${g}</svg>`;
+  const tbl=`<table><tr><th>切る所</th><th>線0（背）</th><th>線4（腹）</th></tr>`+
+    cuts.map((o,j)=>`<tr><td>${j+1}</td><td><b>${fmt(o.c[0])}</b></td><td><b>${fmt(o.c[4])}</b></td></tr>`).join("")+`<tr><td>全体</td><td><b>${fmt(T)}</b></td><td><b>${fmt(T)}</b></td></tr></table>`;
+  // 間の長さ：切る所ごとの上下のずれと、上の線（線0）で次の切る所までの長さ（2026/12/19 ユーザー「これがわかれば切るのが早い」）
+  let gap=`<table><tr><th>間の長さ</th><th>長さ</th></tr>`;
+  cuts.forEach((o,j)=>{gap+=`<tr><td>${j+1}の上下（${fmt(o.c[0])}〜${fmt(o.c[4])}）</td><td><b>${dif(o.c[0],o.c[4])}</b></td></tr>`;
+    if(j+1<cuts.length){const b=cuts[j+1].c[0];gap+=`<tr><td>上の線 ${j+1}→${j+2}（${fmt(o.c[0])}〜${fmt(b)}）</td><td><b>${dif(b,o.c[0])}</b></td></tr>`;}});
+  gap+=`</table>`;
+  return {svg,tbl:tbl+gap,T};
+}
+// 組み上がりの絵：エビの1枚ずつを90°に並べる（横から見た形）
+function whole(R,ro,n,al,Th){
+  const pl=[0];for(let i=0;i<n-1;i++)pl.push(al*(2*i+1));pl.push(Th);   // 切り口の面の角度
+  const pt=(r,phi,i)=>{const k=(phi===0||Math.abs(phi-Th)<1e-9)?1:1/Math.cos(al);return [r*k*Math.cos(phi),r*k*Math.sin(phi)];};
+  const ext=R+ro, sc=170/ext, W=ext*sc+30, ox=12, oy=ext*sc+14;   // 曲がりの中心を左下に置く
+  const tx=([x,y])=>[ox+x*sc, oy-y*sc];
+  let g="";
+  for(let i=0;i<n;i++){const a=pl[i],b=pl[i+1];
+    const q=[pt(R+ro,a),pt(R+ro,b),pt(Math.max(R-ro,0),b),pt(Math.max(R-ro,0),a)].map(p=>tx(p));
+    g+=`<path d="M${q.map(p=>p.map(z=>z.toFixed(1)).join(" ")).join(" L")}Z" fill="${i===0||i===n-1?"var(--accent-soft)":"#fff4e5"}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    const c=tx(pt(R,(a+b)/2));g+=`<text x="${c[0].toFixed(1)}" y="${(c[1]+4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${i===0||i===n-1?"はし":"中"}</text>`;}
+  const o=tx([0,0]);g+=`<circle cx="${o[0].toFixed(1)}" cy="${o[1].toFixed(1)}" r="2.5" fill="var(--muted)"/>`;
+  return `<svg viewBox="0 0 ${W.toFixed(0)} ${(oy+12).toFixed(0)}" style="max-width:230px;margin:0 auto" aria-hidden="true">${g}</svg>`;
+}
+function save(){try{localStorage.setItem("kouken-elbow",JSON.stringify({tp:st.tp,dv:st.dv,ang:st.ang}));}catch(e){}}
+render();
+</script>
+<script type="module" src="member-only.js"></script>
+<script type="module" src="log.js"></script>
+</body>
+</html>
