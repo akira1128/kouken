@@ -295,14 +295,17 @@ function drawDev(circ,vals,R,r,al,tmax){
   const base=30+vmax*sy, H=base+30;              // base＝下の線（寸法0）
   const X=i=>x0+(x1-x0)*i/N, Y=v=>base-v*sy;
   const tt=th=>(Math.sqrt(Math.max(0,R*R-r*r*Math.sin(th)**2))+r*Math.cos(th)*Math.cos(al))/Math.sin(al);
-  let path="";for(let k=0;k<=160;k++){const th=2*Math.PI*k/160;path+=(k?"L":"M")+(x0+(x1-x0)*k/160).toFixed(1)+" "+Y(tmax-tt(th)).toFixed(1);}
+  // 0にする所を動かしたら、切り口の山と8等分の線も同じだけずらす（右から0なら左へ、左から0なら右へ。はみ出した分は反対のはしへ回す）（2026/12/19 ユーザー）
+  const sg=zeroR?-1:1, md=u=>((u%circ)+circ)%circ;
+  let path="";for(let k=0;k<=160;k++){const u=circ*k/160;path+=(k?"L":"M")+(x0+u*sx).toFixed(1)+" "+Y(tmax-tt(2*Math.PI*md(u-sg*off)/circ)).toFixed(1);}
   let s=`<path d="${path}L${x1} ${base}L${x0} ${base}Z" fill="var(--accent-soft)" opacity=".5"/>`+
     `<path d="M${x0} ${base} H${x1}" stroke="var(--ink)" stroke-width="1.5"/>`;
-  vals.forEach((v,i)=>{
-    const x=X(i).toFixed(1);
+  const lines=[];vals.slice(0,N).forEach((v,i)=>{const u=md(circ*i/N+sg*off);lines.push([u,v]);if(u<1e-6)lines.push([circ,v]);});
+  lines.forEach(([u,v])=>{
+    const x=(x0+u*sx).toFixed(1);
     s+=`<path d="M${x} ${base} V${Y(v).toFixed(1)}" stroke="var(--accent)" stroke-width="${v>0?2:1}"/>`+
        `<text x="${x}" y="${(Y(v)-7).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${fmt(v)}</text>`+
-       `<text x="${x}" y="${(base+18).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--muted)">${(v2=>(v2<-0.04?"−":"")+fmt(Math.abs(v2)))(circ*(zeroR?N-i:i)/N-off)}</text>`;   // 線の下は円周の長さ。右から0／左から0 を選べる（2026/11/13 ユーザー）
+       `<text x="${x}" y="${(base+18).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--muted)">${(v2=>(v2<-0.04?"−":"")+fmt(Math.abs(v2)))((zeroR?circ-u:u)-off)}</text>`;   // 線の下は円周の長さ。右から0／左から0 を選べる（2026/11/13 ユーザー）
   });
   s+=`<path d="${path}" fill="none" stroke="var(--cut)" stroke-width="2.5"/>`;
   // 0にした所に印（点線と「0」）
@@ -311,7 +314,7 @@ function drawDev(circ,vals,R,r,al,tmax){
     s+=`<path d="M${xz.toFixed(1)} 14 V${(base+24).toFixed(1)}" stroke="var(--cut)" stroke-width="1.5" stroke-dasharray="4 3"/>`+
        `<text x="${xz.toFixed(1)}" y="${(base+38).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--cut)">0</text>`;}
   $("dev").setAttribute("viewBox",`0 0 ${W} ${HH.toFixed(0)}`);$("dev").innerHTML=s;
-  $("cap").textContent="横：枝管の円周（"+fmt(circ)+"mm）を8等分。下の数字は"+(zeroR?"右":"左")+(off>0?"から"+fmt(off)+"mmの所（赤い0）からの長さ。"+(zeroR?"右":"左")+"側は−。":"はし（0）からの長さ。")+"縦の数字は下の線から測る。赤い線が切り口"+(big?"（高さは見やすく拡大）":"");
+  $("cap").textContent="横：枝管の円周（"+fmt(circ)+"mm）を8等分。下の数字は"+(zeroR?"右":"左")+(off>0?"から"+fmt(off)+"mmの所（赤い0）からの長さ。"+(zeroR?"右":"左")+"側は−。山と8等分の線も"+fmt(off)+"mmずらしてある。":"はし（0）からの長さ。")+"縦の数字は下の線から測る。赤い線が切り口"+(big?"（高さは見やすく拡大）":"");
 }
 /* メスの絵：横が本管の向き、縦が本管のまわり。十字の真ん中から各点までの寸法を入れる */
 function drawHole(pts,R,r,al,cxm,t){
