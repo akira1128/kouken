@@ -69,6 +69,23 @@ a.card:active{transform:scale(.98)}
   <p class="note">ほかのツールはこれから増やします。</p>
 </main>
 <script type="module" src="member-only.js"></script>
+<script type="module">
+/* 保温筒のエルボは、今は西崎さんの携帯だけに出す（2026/12/19 ユーザー「自分にだけ公開」） */
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {FIREBASE_CONFIG} from "./firebase-config.js";
+try{
+  const app=initializeApp(FIREBASE_CONFIG,"elbow"),auth=getAuth(app);
+  await signInAnonymously(auth);
+  const ed=await getDoc(doc(getFirestore(app),"editors",auth.currentUser.uid));
+  if(ed.exists()&&ed.data().name==="西崎剣"){
+    const a=document.createElement("a");a.className="card";a.href="elbow.html";
+    a.innerHTML='<span class="ic"><svg viewBox="0 0 28 28"><path d="M5 4v10a10 10 0 0 0 10 10h9" fill="none" stroke-width="7" stroke="currentColor" opacity=".25"/><path d="M5 4v10a10 10 0 0 0 10 10h9" fill="none"/><path d="M2 12h6M9 19l4 4M16 21v6"/></svg></span><b>保温筒のエルボ</b><span>保温筒の切り寸法（3等分・4等分）・西崎さんだけ</span>';
+    document.querySelector(".grid").appendChild(a);
+  }
+}catch(e){}
+</script>
 <script type="module" src="log.js"></script>
 </body>
 </html>
