@@ -423,6 +423,7 @@ label.fl em{font-style:normal;font-weight:400;color:var(--muted);font-size:12px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--ink);color:var(--bg);
   padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;max-width:calc(100% - 32px);text-align:center}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
+.vrow{margin-top:8px;border-top:1px dashed #d0d7e2;padding-top:8px}.vpick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 6px}.vpick button{border:1px solid #c9d3e3;background:#fff;border-radius:8px;padding:6px 2px;font-size:13px;font-weight:700}.vpick button[aria-pressed="true"]{background:#1f4e9c;color:#fff;border-color:#1f4e9c}
 </style>
 </head>
 <body>
@@ -1496,7 +1497,7 @@ function orderRow(o){
     o.memo?h("div",{class:"mm",text:"メモ："+o.memo}):null,
     delivLine(o),
     editor==="西崎剣"?doneBtn(o):(o.done?h("div",{class:"donemark",text:"✓ 注文済み"}):null),
-    editor==="西崎剣"?(vendorOf(o)?h("div",{class:"ecrow"},h("span",{class:"hint",text:vendorOf(o)+"に注文する現場（グラスロンではない）"})):ecBtn(o)):null);
+    editor==="西崎剣"?vendorRow(o):null);
 }
 /* 注文日・配達日・配達時間・受け取りの人（2026/11/04 ユーザー）。orders/{id} の ddate・dtime・recv。書くのは編集する人 */
 function delivLine(o){
@@ -1654,6 +1655,62 @@ async function ecSend(o,lines,btn){
       h("p",{class:"hint",text:"ホーム画面のグラスロンを開いて、お届け先「"+(j.delivery||"")+"」でログインし、カートを見て到着希望日などを入れて注文を確定してください。"}));
   }catch(e){toast("カートに入れられませんでした："+(e&&e.message||e));}
   btn.disabled=false;btn.textContent=old;
+}
+
+/* ---------- 注文先をえらんで送る（西崎さんだけ 2026/12/19 ユーザー）
+   ECサイトがあるのはグラスロンだけ。関東ロックウールは轟さんにメールかLINE、村商はメール、日商機器はLINE（文をコピーして送る）。
+   LINEで送るときは、配達日・時間・受け取りの人を先に決める */
+const VENDORS=[
+  {k:"グラスロン",how:["ec"]},
+  {k:"関東ロックウール",lbl:"関東ロック",how:["mail","line"],to:"",atena:"関東ロックウール株式会社　轟様"},
+  {k:"村商",how:["mail"],to:"order@mura-sho.co.jp",atena:"村商 御中"},
+  {k:"日商機器",how:["line"],atena:"日商機器株式会社 様"}];
+const vendorKey=o=>{const x=sites.find(s=>s.id===o.siteId);const v=o.vendor||(x&&x.vendor)||"";const f=VENDORS.find(d=>v&&(v.includes(d.k)||(d.lbl&&v.includes(d.lbl))));return f?f.k:"グラスロン";};
+const fmtAt=t=>(new Date(t).getMonth()+1)+"/"+new Date(t).getDate()+" "+hm(t);
+function vendorRow(o){
+  const cur=vendorKey(o), V=VENDORS.find(d=>d.k===cur);
+  const pick=h("div",{class:"vpick"},VENDORS.map(d=>h("button",{type:"button","aria-pressed":String(d.k===cur),onclick:async()=>{
+    if(d.k===cur)return;try{await updateDoc(doc(fs,"orders",o.id),{vendor:d.k});}catch(y){toast("変えられませんでした。電波を確認してください。");}}},d.lbl||d.k)));
+  const acts=V.how.map(w=>w==="ec"?ecBtn(o):h("button",{type:"button",class:"btn small",onclick:()=>w==="mail"?vendorMail(o,V):vendorLine(o,V)},w==="mail"?"メールを作る":"LINEで送る"));
+  return h("div",{class:"vrow"},h("div",{class:"hint",text:"注文先"}),pick,h("div",{class:"ecrow"},...acts),
+    o.sentAt?h("span",{class:"hint",text:(o.sentHow==="mail"?"メールを作った ":"LINEの文をコピーした ")+fmtAt(o.sentAt)+"（"+(o.vendor||"")+"）"}):null);
+}
+function orderText(o,V,mail){
+  const x=sites.find(s=>s.id===o.siteId)||{}, ad=(x.info&&x.info.address)||"";
+  const lines=(o.lines||[]).filter(l=>Number(l.qty)>0);
+  const t=[];
+  if(mail)t.push(V.atena,"","いつもお世話になっております。","株式会社コウケンの西崎です。","下記の材料の手配をお願いいたします。","");
+  else t.push("お世話になっております。株式会社コウケンの西崎です。","下記の材料をお願いします。","");
+  t.push("【現場】"+(o.siteName||x.name||""));
+  if(o.ddate)t.push("【納品日】"+md(o.ddate));
+  if(o.dtime)t.push("【時間】"+o.dtime);
+  if(o.recv)t.push("【受け取り】"+o.recv);
+  if(o.dest==="工場入れ")t.push("【納品先】弊社工場");
+  else if(ad)t.push("【納品先】"+ad);
+  t.push("","【材料】",...lines.map(l=>"・"+l.name+"　"+fmtN(l.qty)+(l.unit||"")));
+  if(o.memo)t.push("","※"+o.memo);
+  t.push("",mail?"何卒よろしくお願い申し上げます。":"よろしくお願いします。");
+  return t.join("\n");
+}
+async function markSent(o,V,how){try{await updateDoc(doc(fs,"orders",o.id),{vendor:V.k,sentAt:Date.now(),sentHow:how,sentBy:editor});}catch(y){}}
+function vendorMail(o,V){
+  const sub="材料のご注文（株式会社コウケン）"+shortSite(o.siteName||siteName(o.siteId));
+  location.href="mailto:"+encodeURIComponent(V.to||"")+"?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(orderText(o,V,true));
+  markSent(o,V,"mail");
+  if(!V.to)toast("あて先（"+V.atena+"）のメールアドレスを入れてください");
+}
+async function vendorLine(o,V){
+  // 日にち・時間・受け取りの人が決まっていなければ、先に決める
+  const miss=[!o.ddate&&"配達日",!o.dtime&&"配達時間",!o.recv&&"受け取りの人"].filter(Boolean);
+  if(miss.length){toast("先に"+miss.join("・")+"を決めてください");delivSheet(o);return;}
+  const text=orderText(o,V,false);
+  let copied=false;try{await navigator.clipboard.writeText(text);copied=true;}catch(y){}
+  markSent(o,V,"line");
+  const ta=h("textarea",{class:"inp",rows:"12",readonly:true},text);
+  openSheet(h("h2",{text:V.atena+"にLINEで送る"}),
+    h("p",{class:"hint",text:copied?"文をコピーしました。LINEを開いて相手のトークに貼り付けて送ってください。":"下の文を長押ししてコピーし、LINEで送ってください。"}),ta,
+    h("div",{class:"ecrow"},h("a",{class:"btn small",href:"https://line.me/R/share?text="+encodeURIComponent(text),target:"_blank",rel:"noopener",style:{textAlign:"center",textDecoration:"none"}},"LINEを開いて送る"),
+      h("button",{type:"button",class:"btn ghost small",onclick:async()=>{try{await navigator.clipboard.writeText(text);toast("コピーしました");}catch(y){ta.select();}}},"もう一度コピー")));
 }
 
 /* ---------- 注文の記録（日付ごと） ---------- */
