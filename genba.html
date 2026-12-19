@@ -1662,7 +1662,7 @@ async function ecSend(o,lines,btn){
    LINEで送るときは、配達日・時間・受け取りの人を先に決める */
 const VENDORS=[
   {k:"グラスロン",how:["ec"]},
-  {k:"関東ロックウール",lbl:"関東ロック",how:["mail","line"],to:"",atena:"関東ロックウール株式会社　轟様"},
+  {k:"関東ロックウール",lbl:"関東ロック",how:["mail","line"],to:"todoroki@kantorock.com",atena:"関東ロックウール株式会社　轟様"},
   {k:"村商",how:["mail"],to:"order@mura-sho.co.jp",atena:"村商 御中"},
   {k:"日商機器",how:["line"],atena:"日商機器株式会社 様"}];
 const vendorKey=o=>{const x=sites.find(s=>s.id===o.siteId);const v=o.vendor||(x&&x.vendor)||"";const f=VENDORS.find(d=>v&&(v.includes(d.k)||(d.lbl&&v.includes(d.lbl))));return f?f.k:"グラスロン";};
