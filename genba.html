@@ -1242,12 +1242,15 @@ function matomeBox(x){
   const draw=()=>{
     const no=matomeSel[x.id]||list[list.length-1].no, r=list.find(a=>a.no===no)||list[list.length-1];
     const row=(k,v,b)=>h("div",{class:"mrow"+(b?" b":"")},h("span",{text:k}),h("b",{text:v}));
-    const kids=[h("div",{class:"sec"},h("h3",{text:"まとめ（回ごと）"})),
-      h("div",{class:"mtabs"},list.map(a=>h("button",{type:"button","aria-pressed":String(a.no===r.no),onclick:()=>{matomeSel[x.id]=a.no;draw();}},a.no+"回目"))),
+    const kids=[h("div",{class:"sec"},h("h3",{text:list.some(a=>a.tab)?"まとめ（月ごと）":"まとめ（回ごと）"})),
+      h("div",{class:"mtabs"},list.map(a=>h("button",{type:"button","aria-pressed":String(a.no===r.no),onclick:()=>{matomeSel[x.id]=a.no;draw();}},a.tab||a.no+"回目"))),
       h("p",{class:"hint",text:r.title+"　更新 "+(r.upd?md(r.upd):"―")}),
       r.range?h("p",{class:"hint",text:"範囲："+r.range}):null,
       h("h4",{class:"vh",text:"施工m数（注文した材料のm数で数える）"}),
       ...(r.m||[]).map(a=>row(a.k,n1(a.v)+" m")),row("合計",n1(r.mTotal)+" m",true),
+      // 板・ロールなど m で数えない材料と、締めの日の残り（{k,v}、v は単位つきの文字）
+      (r.mat||[]).length?[h("h4",{class:"vh",text:"板・ロール（使った分）"}),...r.mat.map(a=>row(a.k,a.v))]:null,
+      (r.left||[]).length?[h("h4",{class:"vh",text:"現場の残り"}),...r.left.map(a=>row(a.k,a.v))]:null,
       h("h4",{class:"vh",text:"実績"}),
       row("最後に作業した日",r.last?md(r.last):"―"),row("行った日数",(r.days||0)+" 日"),row("合計人工",n1(r.ninku)+" 人工"),
       row("1日の平均",n1(r.avg)+" m"),row("1人工あたり",n1(r.perNinku)+" m"),row("1時間あたり（1人）",n1(r.perHour)+" 本"),row("歩掛",n1(r.planNinku)+" 人工"),
